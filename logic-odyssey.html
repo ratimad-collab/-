@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logic Odyssey — ตรรกศาสตร์ ม.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#7C6FF7;--purple-light:#EEF0FF;--purple-dark:#4F46B8;
+  --teal:#3DD6C0;--teal-light:#E0FAF6;--teal-dark:#0F9D87;
+  --pink:#F472B6;--pink-light:#FFF0F7;--pink-dark:#BE185D;
+  --amber:#FBBF24;--amber-light:#FFFBEB;--amber-dark:#B45309;
+  --coral:#F87171;--coral-light:#FFF1F1;--coral-dark:#B91C1C;
+  --green:#4ADE80;--green-light:#F0FDF4;--green-dark:#166534;
+  --bg:#F8F6FF;--card:#FFFFFF;--text:#1E1B4B;--muted:#6B7280;--border:#E5E7EB;
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+.header{background:#fff;border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-gem{width:38px;height:38px;background:var(--purple);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.logo-text h1{font-size:16px;font-weight:700;color:var(--purple-dark)}
+.logo-text p{font-size:11px;color:var(--muted)}
+.timer-pill{background:var(--purple-light);color:var(--purple-dark);padding:6px 16px;border-radius:99px;font-size:15px;font-weight:700;font-family:monospace;display:none;border:1px solid #D4D0FF}
+.timer-pill.danger{background:#FFF1F1;color:#B91C1C;border-color:#FECACA}
+
+main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+
+/* WELCOME */
+.hero{background:var(--purple-light);border:1px solid #D4D0FF;border-radius:20px;padding:32px 24px;text-align:center;margin-bottom:20px}
+.hero-icon{font-size:48px;margin-bottom:12px}
+.hero h2{font-size:24px;font-weight:700;color:var(--purple-dark);margin-bottom:8px}
+.hero p{font-size:14px;color:var(--purple-dark);opacity:.75;line-height:1.7;max-width:420px;margin:0 auto}
+.rule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.rule-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 12px;text-align:center}
+.rule-icon{font-size:24px;margin-bottom:6px}
+.rule-card h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.rule-card p{font-size:11px;color:var(--muted);line-height:1.5}
+.btn-start{display:inline-flex;align-items:center;gap:8px;background:var(--purple);color:#fff;border:none;padding:14px 32px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;transition:transform .15s,background .15s}
+.btn-start:hover{background:var(--purple-dark);transform:translateY(-1px)}
+.btn-start:active{transform:translateY(0)}
+
+/* PLAYING */
+.prog-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.score-pill{background:var(--teal-light);color:var(--teal-dark);border:1px solid #A7F3D0;padding:4px 14px;border-radius:99px;font-size:12px;font-weight:600}
+.prog-track{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:20px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--teal));border-radius:99px;transition:width .4s}
+
+.q-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.level-medium .q-card::before{background:var(--teal)}
+.level-hard .q-card::before{background:var(--amber)}
+.level-applied .q-card::before{background:var(--pink)}
+.level-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 12px;border-radius:99px;margin-bottom:14px}
+.lb-medium{background:var(--teal-light);color:var(--teal-dark);border:1px solid #A7F3D0}
+.lb-hard{background:var(--amber-light);color:var(--amber-dark);border:1px solid #FDE68A}
+.lb-applied{background:var(--pink-light);color:var(--pink-dark);border:1px solid #FBCFE8}
+.q-num{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.q-text{font-size:15px;line-height:1.75;color:var(--text);white-space:pre-wrap;font-family:'Sarabun',monospace}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;background:#fff;border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-size:13px;font-weight:500;text-align:left;color:var(--text);font-family:'Sarabun',sans-serif;transition:border-color .15s,background .15s;line-height:1.5}
+.opt:hover:not(:disabled){border-color:var(--purple);background:var(--purple-light)}
+.opt:disabled{cursor:default}
+.opt.correct{background:var(--teal-light);border-color:var(--teal-dark);color:var(--teal-dark)}
+.opt.wrong{background:var(--coral-light);border-color:var(--coral-dark);color:var(--coral-dark)}
+.opt.dimmed{opacity:.4;border-color:var(--border)}
+.opt-letter{width:26px;height:26px;min-width:26px;border-radius:8px;background:var(--purple-light);color:var(--purple-dark);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px}
+.opt.correct .opt-letter{background:var(--teal-dark);color:#fff}
+.opt.wrong .opt-letter{background:var(--coral-dark);color:#fff}
+
+.exp-box{background:#FAFAFE;border:1px solid #D4D0FF;border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.exp-label{font-size:12px;font-weight:700;color:var(--purple-dark);display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.exp-text{font-size:13px;line-height:1.75;color:#374151;font-family:monospace,sans-serif}
+.next-row{display:flex;justify-content:flex-end}
+.btn-next{display:inline-flex;align-items:center;gap:6px;background:var(--purple);color:#fff;border:none;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;transition:background .15s,transform .1s}
+.btn-next:hover{background:var(--purple-dark)}
+.btn-next:active{transform:scale(.97)}
+
+/* SUMMARY */
+.sum-hero{background:#fff;border:1px solid var(--border);border-radius:20px;padding:28px 24px;text-align:center;margin-bottom:20px}
+.trophy{font-size:56px;margin-bottom:12px}
+.sum-hero h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.sum-sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+.final-score{font-size:52px;font-weight:700;color:var(--purple);font-family:monospace;margin-bottom:4px}
+.final-score span{font-size:20px;color:var(--muted)}
+.rank-title{font-size:18px;font-weight:700;margin-bottom:6px}
+.rank-desc{font-size:13px;color:var(--muted);max-width:380px;margin:0 auto 20px;line-height:1.6}
+.btn-retry{display:inline-flex;align-items:center;gap:6px;background:var(--purple-light);color:var(--purple-dark);border:1.5px solid #D4D0FF;padding:10px 22px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;transition:background .15s}
+.btn-retry:hover{background:#E0DEFF}
+
+.share-box{background:var(--teal-light);border:1px solid #A7F3D0;border-radius:16px;padding:16px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.share-box p{font-size:13px;color:var(--teal-dark);font-weight:600;flex:1;min-width:200px}
+.share-url{font-size:12px;background:#fff;border:1px solid #A7F3D0;border-radius:8px;padding:7px 12px;color:#065F46;font-family:monospace;flex:2;min-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-copy{display:inline-flex;align-items:center;gap:5px;background:var(--teal-dark);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;white-space:nowrap;transition:background .15s}
+.btn-copy:hover{background:#0F6E56}
+.btn-copy.copied{background:#166534}
+
+.review-hd{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.rev-item{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:10px}
+.rev-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.rev-num{font-size:11px;color:var(--muted)}
+.badge-ok{background:var(--teal-light);color:var(--teal-dark);font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;border:1px solid #A7F3D0}
+.badge-no{background:var(--coral-light);color:var(--coral-dark);font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;border:1px solid #FECACA}
+.badge-sk{background:var(--bg);color:var(--muted);font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;border:1px solid var(--border)}
+.rev-q{font-size:12px;line-height:1.65;white-space:pre-wrap;font-family:monospace;margin-bottom:8px;color:var(--text)}
+.rev-ans{font-size:12px;color:var(--muted);margin-bottom:7px}
+.ans-ok{color:var(--teal-dark);font-weight:600}
+.ans-no{color:var(--coral-dark)}
+.rev-exp{font-size:11px;background:#FAFAFE;border-radius:10px;padding:9px 12px;color:#4B5563;line-height:1.65;font-family:monospace;border:1px solid #E0E0FF}
+.rev-exp b{color:var(--purple-dark);font-weight:700}
+
+.screen{display:none}
+.screen.on{display:block}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-gem">🔮</div>
+    <div class="logo-text">
+      <h1>Logic Odyssey</h1>
+      <p>ตรรกศาสตร์คณิตศาสตร์ ม.4</p>
+    </div>
+  </div>
+  <div class="timer-pill" id="timerPill">10:00</div>
+</div>
+
+<main>
+
+<div class="screen on" id="sWelcome">
+  <div class="hero">
+    <div class="hero-icon">🧠</div>
+    <h2>มหาเวทย์ตรรกศาสตร์ พิชิตมิติมืด</h2>
+    <p>ท้าทายความรอบรู้ตรรกศาสตร์คณิตศาสตร์ ม.4 แบบจัดเต็ม 15 ด่าน พร้อมเวลาสูงสุด 10 นาที อ่านเฉลยจนเข้าใจแล้วค่อยลุยต่อ!</p>
+  </div>
+  <div class="rule-grid">
+    <div class="rule-card"><div class="rule-icon">📚</div><h4>15 ด่านคัดสรร</h4><p>ปานกลาง → ยาก → ประยุกต์</p></div>
+    <div class="rule-card"><div class="rule-icon">⏱️</div><h4>เวลา 10 นาที</h4><p>บริหารเวลาให้ครบทุกข้อ</p></div>
+    <div class="rule-card"><div class="rule-icon">✏️</div><h4>ควบคุมเอง</h4><p>อ่านเฉลย กดข้อต่อไปเอง</p></div>
+  </div>
+  <div style="text-align:center">
+    <button class="btn-start" onclick="startGame()">✨ เริ่มทำข้อสอบ!</button>
+  </div>
+</div>
+
+<div class="screen" id="sPlaying">
+  <div class="prog-row">
+    <span>ด่านที่ <strong id="qNum">1</strong> / 15</span>
+    <span class="score-pill">คะแนน: <strong id="scoreDisp">0</strong> แต้ม</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="progFill" style="width:6.67%"></div></div>
+  <div id="levelWrap">
+    <div class="q-card" id="qCard">
+      <span class="level-badge" id="lvlBadge"></span>
+      <div class="q-num">โจทย์ระบบประพจน์</div>
+      <div class="q-text" id="qText"></div>
+    </div>
+  </div>
+  <div class="opts" id="optsGrid"></div>
+  <div class="exp-box" id="expBox" style="display:none">
+    <div class="exp-label">💡 วิเคราะห์ตามหลักการตรรกศาสตร์ ม.4</div>
+    <div class="exp-text" id="expText"></div>
+  </div>
+  <div class="next-row" id="nextRow" style="display:none">
+    <button class="btn-next" id="nextBtn" onclick="nextQ()">ลุยด่านต่อไป →</button>
+  </div>
+</div>
+
+<div class="screen" id="sSummary">
+  <div class="sum-hero">
+    <div class="trophy" id="trophyIcon">🏆</div>
+    <h2>บทสรุปผู้กล้าตรรกศาสตร์</h2>
+    <div class="sum-sub">ความรู้ระดับชั้นมัธยมศึกษาปีที่ 4</div>
+    <div class="final-score" id="finalScore">0 <span>/ 75</span></div>
+    <div class="rank-title" id="rankTitle"></div>
+    <p class="rank-desc" id="rankDesc"></p>
+    <button class="btn-retry" onclick="startGame()">🔄 ลองรอบใหม่อีกครั้ง</button>
+  </div>
+
+  <div class="share-box">
+    <p>📤 แชร์ให้เพื่อนลองเล่น!</p>
+    <span class="share-url" id="shareUrl">กำลังสร้างลิงก์...</span>
+    <button class="btn-copy" id="copyBtn" onclick="copyLink()">📋 คัดลอกลิงก์</button>
+  </div>
+
+  <div class="review-hd">📝 บันทึกและเฉลยทั้ง 15 ด่าน</div>
+  <div id="reviewList"></div>
+</div>
+
+</main>
+
+<script>
+const QB=[
+  {id:1,level:"ปานกลาง",lc:"medium",q:"กำหนดให้ p เป็นจริง (T) และ q เป็นเท็จ (F)\nจงหาค่าความจริงของประพจน์ ~p ∨ q",opts:["จริง (T)","เท็จ (F)","สรุปไม่ได้","เป็นได้ทั้งจริงและเท็จ"],ans:1,exp:"เพราะ p เป็นจริง (T) จะได้ ~p เป็นเท็จ (F) และเมื่อเชื่อมด้วย 'หรือ' (∨) กับ q ซึ่งเป็นเท็จ (F) ผลลัพธ์ของ F ∨ F จึงได้เป็น เท็จ (F)"},
+  {id:2,level:"ปานกลาง",lc:"medium",q:"กำหนดให้ p เป็นเท็จ (F) และ q เป็นจริง (T)\nจงหาค่าความจริงของประพจน์ p → (q ∨ p)",opts:["จริง (T)","เท็จ (F)","สรุปไม่ได้","ข้อมูลไม่เพียงพอ"],ans:0,exp:"ประพจน์เชื่อมด้วย 'ถ้า...แล้ว...' (→) เมื่อตัวหน้า (p) เป็นเท็จ (F) ประพจน์ทั้งหมดจะมีค่าความจริงเป็น จริง (T) เสมอโดยไม่ต้องพิจารณาตัวหลังเลย"},
+  {id:3,level:"ปานกลาง",lc:"medium",q:"กำหนดให้ p เป็นจริง (T), q เป็นเท็จ (F) และ r เป็นจริง (T)\nจงหาค่าความจริงของ (p ∧ q) ↔ r",opts:["จริง (T)","เท็จ (F)","สรุปไม่ได้","ไม่มีข้อใดถูก"],ans:1,exp:"พิจารณาในวงเล็บ (p ∧ q) จะได้ (T ∧ F) = F จากนั้นเชื่อมด้วยก็ต่อเมื่อ (↔) กับ r ซึ่งเป็น T จะได้ F ↔ T มีค่าความจริงต่างกัน ผลลัพธ์จึงเป็น เท็จ (F)"},
+  {id:4,level:"ปานกลาง",lc:"medium",q:"กำหนดให้ p เป็นเท็จ (F), q เป็นจริง (T) และ r เป็นจริง (T)\nจงหาค่าความจริงของประพจน์ p → (q ∧ ~r)",opts:["จริง (T)","เท็จ (F)","สรุปไม่ได้","มีค่าความจริงเหมือน r"],ans:0,exp:"ประพจน์เชื่อมด้วยเงื่อนไขถ้า...แล้ว... (→) โดยที่ตัวหน้า (p) เป็นเท็จ (F) ดังนั้นไม่ว่าตัวหลังจะเป็นอย่างไร ประพจน์ร่วมนี้จะเป็น จริง (T) เสมอ"},
+  {id:5,level:"ปานกลาง",lc:"medium",q:"หากประพจน์ p ∨ ~q มีค่าความจริงเป็น เท็จ (F)\nแล้วค่าความจริงของ p และ q ตามลำดับคือข้อใด?",opts:["จริง (T), จริง (T)","จริง (T), เท็จ (F)","เท็จ (F), จริง (T)","เท็จ (F), เท็จ (F)"],ans:2,exp:"ประพจน์ที่เชื่อมด้วย 'หรือ' (∨) จะเป็นเท็จได้กรณีเดียวคือ เท็จทั้งสองฝั่ง ดังนั้น p ต้องเป็น เท็จ (F) และ ~q ต้องเป็น เท็จ (F) ซึ่งส่งผลให้ q มีค่าความจริงเป็น จริง (T)"},
+  {id:6,level:"ยาก",lc:"hard",q:"กำหนดให้ประพจน์ (p ∧ q) → r มีค่าความจริงเป็น เท็จ (F)\nค่าความจริงของ p, q, r ตามลำดับคือข้อใด?",opts:["T, T, T","T, F, F","T, T, F","F, F, F"],ans:2,exp:"ประพจน์เชื่อมด้วย '→' จะเป็นเท็จได้กรณีเดียวคือ 'หน้าจริง หลังเท็จ' หมายความว่า (p ∧ q) ต้องเป็น T และ r ต้องเป็น F และการที่ (p ∧ q) จะเป็น T ได้นั้น p และ q ต้องเป็น T ทั้งคู่ ดังนั้นจึงตอบ T, T, F"},
+  {id:7,level:"ยาก",lc:"hard",q:"กำหนดให้ประพจน์ p ∨ q เป็นเท็จ (F) และ q ↔ r เป็นจริง (T)\nค่าความจริงของ p และ r คือข้อใด?",opts:["p จริง, r จริง","p เท็จ, r เท็จ","p จริง, r เท็จ","p เท็จ, r จริง"],ans:1,exp:"จาก p ∨ q เป็น F แสดงว่าทั้ง p และ q ต้องเป็น F เท่านั้น เมื่อเราทราบว่า q เป็น F และเชื่อมด้วย q ↔ r เป็นจริง (T) แสดงว่า r ต้องมีค่าความจริงเหมือน q นั่นคือ r ต้องเป็น เท็จ (F) ด้วย"},
+  {id:8,level:"ยาก",lc:"hard",q:"ถ้าทราบว่าประพจน์ p → q มีค่าความจริงเป็น เท็จ (F)\nประพจน์ในข้อใดต่อไปนี้มีค่าความจริงเป็น จริง (T)?",opts:["~p ∧ q","p ∧ ~q","p ↔ q","q → p"],ans:1,exp:"จาก p → q เป็น F แสดงว่าตัวหน้า p = T และตัวหลัง q = F เมื่อนำไปแทนค่าในตัวเลือก p ∧ ~q จะได้ T ∧ ~F ซึ่งก็คือ T ∧ T มีค่าความจริงเป็น จริง (T)"},
+  {id:9,level:"ยาก",lc:"hard",q:"กำหนดให้ประพจน์ (p → q) ∨ r มีค่าความจริงเป็น เท็จ (F)\nค่าความจริงของ p, q และ r ตามลำดับตรงกับข้อใด?",opts:["T, F, F","F, T, F","T, T, F","F, F, F"],ans:0,exp:"เนื่องจากประพจน์เชื่อมด้วย หรือ (∨) แล้วเป็นเท็จ แปลว่าทั้งสองข้างต้องเป็นเท็จ จะได้ r = F และ (p → q) = F ซึ่งการที่เงื่อนไข p → q เป็นเท็จ แปลว่าตัวหน้าต้องเป็นจริงและตัวหลังเป็นเท็จ (p = T, q = F) สรุปได้ว่า T, F, F"},
+  {id:10,level:"ยาก",lc:"hard",q:'ประพจน์ในข้อใดต่อไปนี้เป็น "สัจนิรันดร์"\n(มีค่าความจริงเป็นจริงทุกกรณี)?',opts:["p → (p ∨ q)","p ∧ ~p","p → ~p","(p ∨ q) → p"],ans:0,exp:"พิจารณา p → (p ∨ q) สมมติให้เป็นเท็จ จะต้องได้ตัวหน้าเป็นจริง (p = T) และตัวหลังเป็นเท็จ (p ∨ q = F) แต่เมื่อ p = T ย่อมทำให้ p ∨ q เป็นจริงเสมอ เกิดการขัดแย้งกัน ประพจน์นี้จึงเป็นสัจนิรันดร์"},
+  {id:11,level:"ประยุกต์",lc:"applied",q:"ข้อความ 'ถ้าฝนตกแล้วถนนจะเปียก'\nสมมูลกับข้อความใดต่อไปนี้ตามหลักตรรกศาสตร์?",opts:["ฝนไม่ตก หรือ ถนนเปียก","ฝนตก และ ถนนไม่เปียก","ถ้าถนนเปียกแล้วฝนตก","ถ้าฝนไม่ตกแล้วถนนไม่เปียก"],ans:0,exp:"ให้ p แทน ฝนตก และ q แทน ถนนเปียก เขียนได้ในรูป p → q ซึ่งตามกฎสมมูลที่สำคัญ p → q ≡ ~p ∨ q ดังนั้นจึงสมมูลกับข้อความ 'ฝนไม่ตก หรือ ถนนเปียก'"},
+  {id:12,level:"ประยุกต์",lc:"applied",q:"ข้อความ 'สมชายตั้งใจเรียนและสอบผ่าน ก็ต่อเมื่อ สมชายได้เกรด 4' เป็นเท็จ (F)\nหากคุณครูยืนยันว่า 'สมชายได้เกรด 4' เป็นจริง ข้อความใดต่อไปนี้เป็นจริงแน่นอน?",opts:["สมชายตั้งใจเรียน และ สมชายสอบผ่าน","สมชายไม่ได้ตั้งใจเรียน หรือ สมชายสอบไม่ผ่าน","สมชายไม่ได้ตั้งใจเรียน และ สมชายสอบไม่ผ่าน","ข้อมูลไม่เพียงพอสรุป"],ans:1,exp:"ให้ (p ∧ q) ↔ r เป็น F โดยที่ r (เกรด 4) เป็น T แสดงว่ากลุ่มหน้า (p ∧ q) ต้องเป็น F เท่านั้น และเมื่อกลุ่มหน้าเป็นเท็จ ตามกฎเดอมอร์แกน ~(p ∧ q) ≡ ~p ∨ ~q จึงหมายถึง 'สมชายไม่ได้ตั้งใจเรียน หรือ สมชายสอบไม่ผ่าน'"},
+  {id:13,level:"ประยุกต์",lc:"applied",q:"มีกล่อง 3 ใบ (A, B, C) ใบหนึ่งมีทอง อีกสองใบว่างเปล่า\n• กล่อง A: 'ทองอยู่ในกล่องนี้'\n• กล่อง B: 'ทองไม่ได้อยู่ในกล่องนี้'\n• กล่อง C: 'ทองไม่ได้อยู่ในกล่อง A'\nหากข้อความเป็นจริงเพียงกล่องเดียวเท่านั้น ทองคำจะอยู่ในกล่องใด?",opts:["กล่อง A","กล่อง B","กล่อง C","ข้อมูลขัดแย้งกันเอง"],ans:1,exp:"ลองวิเคราะห์กรณีทองอยู่ในกล่อง B: กล่อง A จะบอกเท็จ (เพราะทองอยู่ใน B), กล่อง B จะบอกเท็จ (ทองไม่ได้อยู่ใน B ซึ่งขัดแย้งเพราะทองอยู่ B จริงๆ), และกล่อง C จะบอกจริง (ทองไม่อยู่ใน A) ส่งผลให้มีข้อความที่เป็นจริงเพียงแค่กล่องเดียว (กล่อง C) ตามเงื่อนไขพอดี"},
+  {id:14,level:"ประยุกต์",lc:"applied",q:"จงพิจารณาการอ้างเหตุผลต่อไปนี้ว่า สมเหตุสมผล (Valid) หรือไม่?\nเหตุ: 1. ถ้าฝนตกแล้วหลังคาบ้านจะเปียก\n      2. หลังคาบ้านไม่เปียก\nผลสรุป: ฝนไม่ตก",opts:["สมเหตุสมผล","ไม่สมเหตุสมผล","ไม่สามารถสรุปได้","เป็นสัจนิรันดร์แต่ไม่สมเหตุสมผล"],ans:0,exp:"ให้ p = ฝนตก, q = หลังคาเปียก เขียนในรูปแบบสัญลักษณ์ได้เป็น [(p → q) ∧ ~q] → ~p ซึ่งเมื่อตรวจสอบสัจนิรันดร์จะพบว่าเป็นจริงทุกกรณี (Modus Tollens) ดังนั้นการอ้างเหตุผลนี้จึง สมเหตุสมผล"},
+  {id:15,level:"ประยุกต์",lc:"applied",q:"กำหนดเอกภพสัมพัทธ์ U = {1, 2, 3}\nจงหาค่าความจริงของประพจน์: ∀x [x + 1 < 5]",opts:["จริง (T)","เท็จ (F)","สรุปไม่ได้เนื่องจากข้อมูลไม่ครบ","เป็นได้ทั้งจริงและเท็จ ขึ้นอยู่กับค่า x"],ans:0,exp:"ตัวบ่งปริมาณ ∀x หมายถึงทุกค่าในเอกภพสัมพัทธ์ต้องสอดคล้อง เมื่อลองแทนค่า: x=1 → 2<5 (จริง), x=2 → 3<5 (จริง), x=3 → 4<5 (จริง) เนื่องจากจริงทุกค่า ผลลัพธ์จึงเป็น จริง (T)"}
+];
+
+let G={idx:0,score:0,tl:600,timer:null,answers:[],revealed:false};
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+
+function startGame(){
+  clearInterval(G.timer);
+  G={idx:0,score:0,tl:600,timer:null,answers:[],revealed:false};
+  document.getElementById('timerPill').style.display='flex';
+  tick();
+  G.timer=setInterval(()=>{G.tl--;tick();if(G.tl<=0){clearInterval(G.timer);showSummary();}},1000);
+  renderQ();
+  show('sPlaying');
+}
+
+function tick(){
+  const m=Math.floor(G.tl/60),s=G.tl%60,el=document.getElementById('timerPill');
+  el.textContent=m+':'+(s<10?'0':'')+s;
+  el.classList.toggle('danger',G.tl<=60);
+}
+
+function renderQ(){
+  const q=QB[G.idx];
+  document.getElementById('qNum').textContent=G.idx+1;
+  document.getElementById('scoreDisp').textContent=G.score;
+  document.getElementById('progFill').style.width=((G.idx+1)/15*100)+'%';
+  const lb=document.getElementById('lvlBadge');
+  lb.textContent=(q.lc==='medium'?'🟢 ':q.lc==='hard'?'🟡 ':'🔴 ')+'ระดับ: '+q.level;
+  lb.className='level-badge lb-'+q.lc;
+  document.getElementById('qCard').className='q-card level-'+q.lc;
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('expBox').style.display='none';
+  document.getElementById('nextRow').style.display='none';
+  G.revealed=false;
+  const grid=document.getElementById('optsGrid');
+  grid.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-letter">${String.fromCharCode(65+i)}</span>${opt}`;
+    btn.onclick=()=>pick(i);
+    grid.appendChild(btn);
+  });
+}
+
+function pick(idx){
+  if(G.revealed)return;
+  G.revealed=true;
+  const q=QB[G.idx];
+  const ok=q.ans===idx;
+  if(ok)G.score+=5;
+  G.answers.push({qid:q.id,sel:idx,ok});
+  document.getElementById('scoreDisp').textContent=G.score;
+  document.querySelectorAll('.opt').forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===q.ans){btn.classList.add('correct');btn.querySelector('.opt-letter').style.cssText='background:#0F9D87;color:#fff';}
+    else if(i===idx&&!ok){btn.classList.add('wrong');btn.querySelector('.opt-letter').style.cssText='background:#B91C1C;color:#fff';}
+    else btn.classList.add('dimmed');
+  });
+  document.getElementById('expText').textContent=q.exp;
+  document.getElementById('expBox').style.display='block';
+  const nb=document.getElementById('nextBtn');
+  nb.textContent=G.idx+1<15?'ลุยด่านต่อไป →':'ดูผลลัพธ์คะแนนรวม →';
+  document.getElementById('nextRow').style.display='flex';
+}
+
+function nextQ(){
+  if(G.idx+1<15){G.idx++;renderQ();}else{showSummary();}
+}
+
+function showSummary(){
+  clearInterval(G.timer);
+  document.getElementById('timerPill').style.display='none';
+  document.getElementById('finalScore').innerHTML=G.score+' <span>/ 75</span>';
+  const r=G.score/75;
+  let trophy,title,desc;
+  if(r===1){trophy='👑';title='มหาเทพตรรกศาสตร์ขั้นสูงสุด';desc='สุดยอดเหนือคำบรรยาย! ตอบถูกครบ 15 ข้อสมบูรณ์แบบ คุณคืออัจฉริยะตรรกศาสตร์!';}
+  else if(r>=0.8){trophy='🧠';title='ยอดนักปราชญ์ตรรกศาสตร์';desc='ทักษะการคิดมีเหตุผลยอดเยี่ยมมาก! สามารถวิเคราะห์สมมูลและสัจนิรันดร์ได้หมดจด!';}
+  else if(r>=0.5){trophy='📝';title='นักคิดระดับมาตรฐาน ม.4';desc='ผ่านเกณฑ์อย่างสวยงาม! ลองทบทวนข้อที่ผิดแล้วมาสู้ใหม่นะ';}
+  else{trophy='🌱';title='จอมเวทย์ฝึกหัดตรรกะ';desc='พยายามเข้าอีกนิดนะ! ลองจำตารางค่าความจริงของ และ, หรือ, ถ้า...แล้ว... ให้แม่นยำขึ้น!';}
+  document.getElementById('trophyIcon').textContent=trophy;
+  document.getElementById('rankTitle').textContent=title;
+  document.getElementById('rankDesc').textContent=desc;
+
+  const shareUrl=window.location.href.split('?')[0];
+  document.getElementById('shareUrl').textContent=shareUrl;
+
+  const list=document.getElementById('reviewList');
+  list.innerHTML='';
+  QB.forEach((q,qi)=>{
+    const ua=G.answers.find(a=>a.qid===q.id);
+    const div=document.createElement('div');div.className='rev-item';
+    let badge='',selText='ไม่มีคำตอบ';
+    if(ua){badge=ua.ok?'<span class="badge-ok">✓ ถูกต้อง +5 แต้ม</span>':'<span class="badge-no">✗ พลาดด่านนี้</span>';selText=q.opts[ua.sel];}
+    else{badge='<span class="badge-sk">ข้าม / หมดเวลา</span>';}
+    div.innerHTML=`<div class="rev-top"><span class="rev-num">ข้อที่ ${qi+1} (${q.level})</span>${badge}</div><div class="rev-q">${q.q}</div><div class="rev-ans">ที่เลือก: <span class="${ua&&ua.ok?'ans-ok':'ans-no'}">${selText}</span> &nbsp;|&nbsp; คำตอบถูก: <span class="ans-ok">${q.opts[q.ans]}</span></div><div class="rev-exp"><b>อธิบาย:</b> ${q.exp}</div>`;
+    list.appendChild(div);
+  });
+  show('sSummary');
+}
+
+function copyLink(){
+  const url=window.location.href.split('?')[0];
+  if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>{const b=document.getElementById('copyBtn');b.textContent='✅ คัดลอกแล้ว!';b.classList.add('copied');setTimeout(()=>{b.textContent='📋 คัดลอกลิงก์';b.classList.remove('copied');},2000);});}
+  else{const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+}
+</script>
+</body>
+</html>
